@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -48,6 +49,15 @@ export class WargaController {
   @UseGuards(CookiesChecker)
   async getByNIK(@Param("nik") nik: string): Promise<{ data: WargaResponse }> {
     const result = await this.wargaService.getByNIK(nik);
+    return jsonOK(result);
+  }
+
+  @Delete("/warga/:id")
+  @UseGuards(CookiesChecker)
+  async deleteWarga(
+    @Param("id") id: string,
+  ): Promise<{ data: { message: string } }> {
+    const result = await this.wargaService.deleteWarga(id);
     return jsonOK(result);
   }
 }

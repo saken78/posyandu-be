@@ -53,7 +53,9 @@ export class BalitaController {
 
   @Delete("/balita/screening/:id")
   @UseGuards(CookiesChecker)
-  async deleteScreening(@Param("id") id: string) {
+  async deleteScreening(
+    @Param("id") id: string,
+  ): Promise<{ data: { message: string } }> {
     const result = await this.balitaService.deleteScreening(id);
     return jsonOk(result);
   }

@@ -96,4 +96,29 @@ export class WargaService {
       total: total,
     };
   }
+
+  async deleteWarga(id: string): Promise<{ message: string }> {
+    const exist = await prisma.warga.findUnique({
+      where: {
+        id: id,
+      },
+    });
+
+    if (!exist) {
+      throw new HttpException(
+        "Data warga tidak ditemukan",
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    await prisma.warga.delete({
+      where: {
+        id: id,
+      },
+    });
+
+    return {
+      message: "Data warga berhasil dihapus",
+    };
+  }
 }
