@@ -1,4 +1,6 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
+import { WINSTON_MODULE_PROVIDER } from "nest-winston";
+import type { Logger } from "winston";
 import { angka, praSekolahMap } from "../lib/helper.js";
 import { hitungIMT } from "../lib/imt.js";
 import { prisma } from "../lib/prisma.js";
@@ -12,9 +14,13 @@ import type {
 
 @Injectable()
 export class PraSekolahService {
-  constructor() {}
+  constructor(
+    @Inject(WINSTON_MODULE_PROVIDER)
+    private logger: Logger,
+  ) {}
 
   async getAll(query: SearchPeriksaPraSekolahRequest) {
+    this.logger.info("PraSekolahService-getAll: executed ...");
     const offset = (query.page - 1) * query.take;
     let data_raw: GetAllPeriksaPraSekolahRow[] = [];
     let total_raw: GetAllTotal[] = [];
@@ -192,6 +198,7 @@ export class PraSekolahService {
   }
 
   async getByNIK(nik: string) {
+    this.logger.info("PraSekolahService-getByNIK: executed ...");
     const data = await prisma.$queryRaw<GetAllPeriksaPraSekolahRow[]>`
       select
           pp.id,
@@ -247,6 +254,7 @@ export class PraSekolahService {
   }
 
   async createScreening(nik: string, request: CreatePeriksaPraSekolahRequest) {
+    this.logger.info("PraSekolahService-create: executed ...");
     const warga = await prisma.warga.findUnique({
       where: {
         nik: nik,
@@ -304,7 +312,8 @@ export class PraSekolahService {
     return data;
   }
 
-  async deleteScreening(id: string) {
+  async deleteScreening(id: string): Promise<{ message: string }> {
+    this.logger.info("PraSekolahService-deleteScreening: executed ...");
     const exist = await prisma.periksa_pra_sekolah.findUnique({
       where: {
         id: id,

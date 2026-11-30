@@ -98,6 +98,7 @@ export class WargaService {
   }
 
   async deleteWarga(id: string): Promise<{ message: string }> {
+    this.logger.info("WargaService-deletWarga: executed ...");
     const exist = await prisma.warga.findUnique({
       where: {
         id: id,
