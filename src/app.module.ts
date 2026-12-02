@@ -13,6 +13,7 @@ import { BalitaModule } from "./balita/balita.module.js";
 import { PraSekolahModule } from "./pra_sekolah/pra_sekolah.module.js";
 import { TokenModule } from "./token/token.module.js";
 import { DewasaModule } from "./dewasa/dewasa.module.js";
+import { RemajaModule } from "./remaja/remaja.module.js";
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { DewasaModule } from "./dewasa/dewasa.module.js";
     PraSekolahModule,
     TokenModule,
     DewasaModule,
+    RemajaModule,
   ],
   controllers: [],
   providers: [],
