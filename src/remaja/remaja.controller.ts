@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -9,7 +10,7 @@ import {
 } from "@nestjs/common";
 import { ZodValidationPipe } from "../auth/zod-validation.pipe.js";
 import { CookiesChecker } from "../common/auth-guard.js";
-import { jsonCreated, jsonList } from "../lib/response.js";
+import { jsonCreated, jsonList, jsonOk } from "../lib/response.js";
 import {
   CreatePeriksaRemajaSchema,
   SearchPeriksaRemajaSchema,
@@ -41,5 +42,14 @@ export class RemajaController {
   ) {
     const result = await this.remajaService.getAll(query);
     return jsonList(result);
+  }
+
+  @Delete("/remaja/screening/:id")
+  @UseGuards(CookiesChecker)
+  async deleteScreening(
+    @Param("id") id: string,
+  ): Promise<{ data: { message: string } }> {
+    const result = await this.remajaService.deleteScreening(id);
+    return jsonOk(result);
   }
 }

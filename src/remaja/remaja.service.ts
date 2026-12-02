@@ -217,4 +217,28 @@ export class RemajaService {
       page: query.page,
     };
   }
+  async deleteScreening(id: string): Promise<{ message: string }> {
+    const exist = await prisma.periksa_remaja.findUnique({
+      where: {
+        id: id,
+      },
+    });
+
+    if (!exist) {
+      throw new HttpException(
+        "Data screening remaja tidak di temukan",
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    await prisma.periksa_remaja.delete({
+      where: {
+        id: id,
+      },
+    });
+
+    return {
+      message: "Screening remaja berhasil dihapus",
+    };
+  }
 }
