@@ -18,7 +18,7 @@ import {
   type SearchPeriksaPraSekolahRequest,
 } from "./pra_sekolah.model.js";
 import { PraSekolahService } from "./pra_sekolah.service.js";
-import { jsonList, jsonOk } from "../lib/response.js";
+import { jsonCreated, jsonList, jsonOk } from "../lib/response.js";
 
 @Controller()
 export class PraSekolahController {
@@ -49,7 +49,7 @@ export class PraSekolahController {
     request: CreatePeriksaPraSekolahRequest,
   ) {
     const result = await this.prasekolahService.createScreening(nik, request);
-    return jsonOk(result);
+    return jsonCreated(result);
   }
 
   @Delete("/prasekolah/screening/:id")

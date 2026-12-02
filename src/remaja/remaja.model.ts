@@ -2,7 +2,7 @@ import z from "zod";
 import { periksa_remaja_tipe_kunjungan } from "../generated/enums.js";
 
 export const CreatePeriksaRemajaSchema = z.object({
-  tangal_survey: z.coerce.date(),
+  tanggal_survey: z.coerce.date(),
   periode_survey: z.string(),
   tipe_kunjungan: z.enum(["Datang_Langsung", "Kunjungan_Rumah"]),
   berat_badan: z.coerce.number().positive().finite(),

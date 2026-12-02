@@ -10,7 +10,7 @@ import {
 } from "@nestjs/common";
 import { ZodValidationPipe } from "../auth/zod-validation.pipe.js";
 import { CookiesChecker } from "../common/auth-guard.js";
-import { jsonList, jsonOk } from "../lib/response.js";
+import { jsonCreated, jsonList, jsonOk } from "../lib/response.js";
 import {
   CreatePeriksaDewasaSchema,
   SearchPeriksaDewasaSchema,
@@ -31,7 +31,7 @@ export class DewasaController {
     request: CreatePeriksaDewasaRequest,
   ) {
     const result = await this.dewasaService.createScreening(nik, request);
-    return jsonOk(result);
+    return jsonCreated(result);
   }
 
   @Get("/dewasa")

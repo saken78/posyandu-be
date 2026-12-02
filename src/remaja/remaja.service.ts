@@ -23,7 +23,7 @@ export class RemajaService {
       berat: request.berat_badan,
       tinggiCm: request.tinggi_badan,
       tanggalLahir: warga.tanggal_lahir,
-      tanggalUkur: request.tangal_survey,
+      tanggalUkur: request.tanggal_survey,
       jenisKelamin: warga.jenis_kelamin,
       kategori: "Usia_Sekolah___Remaja",
     });
@@ -37,7 +37,7 @@ export class RemajaService {
     const data = await prisma.periksa_remaja.create({
       data: {
         warga_id: warga.id,
-        tanggal_survey: request.tangal_survey,
+        tanggal_survey: request.tanggal_survey,
         periode_survey: request.periode_survey ?? null,
         tipe_kunjungan: request.tipe_kunjungan ?? null,
         berat_badan: request.berat_badan,
