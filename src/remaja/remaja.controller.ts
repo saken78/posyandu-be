@@ -1,12 +1,22 @@
-import { Body, Controller, Param, Post, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { ZodValidationPipe } from "../auth/zod-validation.pipe.js";
 import { CookiesChecker } from "../common/auth-guard.js";
+import { jsonCreated, jsonList } from "../lib/response.js";
 import {
   CreatePeriksaRemajaSchema,
+  SearchPeriksaRemajaSchema,
   type CreatePeriksaRemajaRequest,
+  type SearchPeriksaRemajaQuery,
 } from "./remaja.model.js";
 import { RemajaService } from "./remaja.service.js";
-import { jsonCreated } from "../lib/response.js";
 
 @Controller()
 export class RemajaController {
@@ -21,5 +31,15 @@ export class RemajaController {
   ) {
     const result = await this.remajaService.createScreening(nik, request);
     return jsonCreated(result);
+  }
+
+  @Get("/remaja")
+  @UseGuards(CookiesChecker)
+  async getAll(
+    @Query(new ZodValidationPipe(SearchPeriksaRemajaSchema))
+    query: SearchPeriksaRemajaQuery,
+  ) {
+    const result = await this.remajaService.getAll(query);
+    return jsonList(result);
   }
 }

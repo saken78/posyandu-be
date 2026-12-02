@@ -25,3 +25,28 @@ export const SearchPeriksaRemajaSchema = z.object({
 export type SearchPeriksaRemajaQuery = z.infer<
   typeof SearchPeriksaRemajaSchema
 >;
+
+export type RemajaRow = {
+  id: string;
+  warga_id: string;
+  tanggal_survey: Date;
+  periode_survey: string;
+  tipe_kunjungan: "Datang_Langsung" | "Kunjungan_Rumah";
+  berat_badan: number;
+  tinggi_badan: number;
+  lila: number | null;
+  kategori_lila: string | null;
+  lingkar_perut: number | null;
+  nilai_imt: number | null;
+  keterangan_imt: string | null;
+  warga__id: string;
+  warga__nik: string;
+  warga__nama: string;
+  warga__jenis_kelamin: "L" | "P";
+  warga__tanggal_lahir: Date;
+  warga__kategori: string;
+};
+
+export type TotalRow = {
+  total: number;
+};
