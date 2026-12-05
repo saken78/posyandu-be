@@ -18,6 +18,7 @@ export class RemajaService {
     const warga = await prisma.warga.findUnique({
       where: {
         nik: nik,
+        kategori: "Usia_Sekolah___Remaja",
       },
     });
 
