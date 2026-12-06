@@ -2,7 +2,13 @@ import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { hitungIMT } from "../lib/imt.js";
 import { prisma } from "../lib/prisma.js";
 import { hitungLILA } from "../lib/ukur.js";
-import type { CreatePeriksaLansiaRequest } from "./lansia.model.js";
+import type {
+  CreatePeriksaLansiaRequest,
+  LansiaRow,
+  SearchPeriksaLansiaQuery,
+  TotalRow,
+} from "./lansia.model.js";
+import { lansiaMap } from "../lib/helper.js";
 
 @Injectable()
 export class LansiaService {
@@ -52,5 +58,164 @@ export class LansiaService {
     });
 
     return data;
+  }
+
+  async getAll(query: SearchPeriksaLansiaQuery) {
+    const offset = (query.page - 1) * query.take;
+    let data_raw: LansiaRow[] = [];
+    let total_raw: TotalRow[] = [];
+
+    if (query.q && query.tipe) {
+      data_raw = await prisma.$queryRaw<LansiaRow[]>`
+      SELECT
+          p.id,
+          p.warga_id,
+          p.tanggal_survey,
+          p.periode_survey,
+          p.tipe_kunjungan,
+          p.berat_badan,
+          p.tinggi_badan,
+          p.lila,
+          p.kategori_lila,
+          p.lingkar_perut,
+          p.nilai_imt,
+          p.keterangan_imt,
+          w.id AS warga__id,
+          w.nik AS warga__nik,
+          w.nama AS warga__nama,
+          w.jenis_kelamin AS warga__jenis_kelamin,
+          w.tanggal_lahir AS warga__tanggal_lahir,
+          w.kategori AS warga__kategori
+      FROM periksa_lansia as p
+          INNER JOIN warga w ON w.id = p.warga_id
+          where (w.nama like CONCAT ("%", ${query.q}, "%") or 
+                 w.nik like concat ("%", ${query.q}, "%") )
+          and p.tipe_kunjungan = ${query.tipe}
+      ORDER BY p.tanggal_survey DESC, p.id DESC
+      LIMIT ${query.take}
+      OFFSET ${offset}`;
+
+      total_raw = await prisma.$queryRaw<TotalRow[]>`
+      SELECT COUNT(*) AS total
+      FROM periksa_lansia p
+      INNER JOIN warga w ON w.id = p.warga_id
+      where (w.nama like CONCAT ("%", ${query.q}, "%") or 
+                 w.nik like concat ("%", ${query.q}, "%") )
+          and p.tipe_kunjungan = ${query.tipe}`;
+    } else if (!query.q && query.tipe) {
+      data_raw = await prisma.$queryRaw<LansiaRow[]>`
+      SELECT
+          p.id,
+          p.warga_id,
+          p.tanggal_survey,
+          p.periode_survey,
+          p.tipe_kunjungan,
+          p.berat_badan,
+          p.tinggi_badan,
+          p.lila,
+          p.kategori_lila,
+          p.lingkar_perut,
+          p.nilai_imt,
+          p.keterangan_imt,
+          w.id AS warga__id,
+          w.nik AS warga__nik,
+          w.nama AS warga__nama,
+          w.jenis_kelamin AS warga__jenis_kelamin,
+          w.tanggal_lahir AS warga__tanggal_lahir,
+          w.kategori AS warga__kategori
+      FROM periksa_lansia as p
+          INNER JOIN warga w ON w.id = p.warga_id
+          where p.tipe_kunjungan = ${query.tipe}
+      ORDER BY p.tanggal_survey DESC, p.id DESC
+      LIMIT ${query.take}
+      OFFSET ${offset}`;
+
+      total_raw = await prisma.$queryRaw<TotalRow[]>`
+      SELECT COUNT(*) AS total
+      FROM periksa_lansia p
+      INNER JOIN warga w ON w.id = p.warga_id
+      where p.tipe_kunjungan = ${query.tipe}`;
+    } else if (!query.tipe && query.q) {
+      data_raw = await prisma.$queryRaw<LansiaRow[]>`
+      SELECT
+          p.id,
+          p.warga_id,
+          p.tanggal_survey,
+          p.periode_survey,
+          p.tipe_kunjungan,
+          p.berat_badan,
+          p.tinggi_badan,
+          p.lila,
+          p.kategori_lila,
+          p.lingkar_perut,
+          p.nilai_imt,
+          p.keterangan_imt,
+          w.id AS warga__id,
+          w.nik AS warga__nik,
+          w.nama AS warga__nama,
+          w.jenis_kelamin AS warga__jenis_kelamin,
+          w.tanggal_lahir AS warga__tanggal_lahir,
+          w.kategori AS warga__kategori
+      FROM periksa_lansia as p
+          INNER JOIN warga w ON w.id = p.warga_id
+      where
+            w.nama like CONCAT("%", ${query.q}, "%")
+            or w.nik like concat("%", ${query.q}, "%")
+      ORDER BY p.tanggal_survey DESC, p.id DESC
+      LIMIT ${query.take}
+      OFFSET ${offset}`;
+
+      total_raw = await prisma.$queryRaw<TotalRow[]>`
+      SELECT COUNT(*) AS total
+      FROM periksa_lansia p
+      INNER JOIN warga w ON w.id = p.warga_id
+      where w.nama like CONCAT ("%", ${query.q}, "%") or 
+            w.nik like concat ("%", ${query.q}, "%")`;
+    } else if (!query.tipe && !query.q) {
+      data_raw = await prisma.$queryRaw<LansiaRow[]>`
+      SELECT
+          p.id,
+          p.warga_id,
+          p.tanggal_survey,
+          p.periode_survey,
+          p.tipe_kunjungan,
+          p.berat_badan,
+          p.tinggi_badan,
+          p.lila,
+          p.kategori_lila,
+          p.lingkar_perut,
+          p.nilai_imt,
+          p.keterangan_imt,
+          w.id AS warga__id,
+          w.nik AS warga__nik,
+          w.nama AS warga__nama,
+          w.jenis_kelamin AS warga__jenis_kelamin,
+          w.tanggal_lahir AS warga__tanggal_lahir,
+          w.kategori AS warga__kategori
+      FROM periksa_lansia as p
+          INNER JOIN warga w ON w.id = p.warga_id
+      ORDER BY p.tanggal_survey DESC, p.id DESC
+      LIMIT ${query.take}
+      OFFSET ${offset}`;
+
+      total_raw = await prisma.$queryRaw<TotalRow[]>`
+      SELECT COUNT(*) AS total
+      FROM periksa_lansia p
+      INNER JOIN warga w ON w.id = p.warga_id`;
+    }
+
+    const total = Number(total_raw[0]?.total ?? 0);
+    const data = data_raw.map((row: LansiaRow) => lansiaMap(row));
+
+    if (data.length === 0) {
+      throw new HttpException("Data Lansia masih kosong", HttpStatus.NOT_FOUND);
+    }
+
+    return {
+      data: data,
+      total: total,
+      take: query.take,
+      page: query.page,
+    };
   }
 }

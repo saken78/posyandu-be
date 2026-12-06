@@ -218,6 +218,7 @@ export class RemajaService {
       page: query.page,
     };
   }
+
   async deleteScreening(id: string): Promise<{ message: string }> {
     const exist = await prisma.periksa_remaja.findUnique({
       where: {

@@ -1,4 +1,5 @@
 import type { DewasaRow } from "../dewasa/dewasa.model.js";
+import type { LansiaRow } from "../lansia/lansia.model.js";
 import type { GetAllPeriksaPraSekolahRow } from "../pra_sekolah/pra_sekolah.model.js";
 import type { RemajaRow } from "../remaja/remaja.model.js";
 
@@ -81,6 +82,31 @@ export function dewasaMap(row: DewasaRow) {
 }
 
 export function remajaMap(row: RemajaRow) {
+  return {
+    id: row.id,
+    warga_id: row.warga_id,
+    tanggal_survey: toISOString(row.tanggal_survey),
+    periode_survey: row.periode_survey,
+    tipe_kunjungan: row.tipe_kunjungan,
+    berat_badan: angka(row.berat_badan),
+    tinggi_badan: angka(row.tinggi_badan),
+    lila: angka(row.lila),
+    kategori_lila: row.kategori_lila,
+    lingkar_perut: angka(row.lingkar_perut),
+    nilai_imt: angka(row.nilai_imt),
+    keterangan_imt: row.keterangan_imt,
+    warga: {
+      id: row.warga__id,
+      nik: row.warga__nik,
+      nama: row.warga__nama,
+      jenis_kelamin: row.warga__jenis_kelamin,
+      tanggal_lahir: toDateOnly(row.warga__tanggal_lahir),
+      kategori: row.warga__kategori,
+    },
+  };
+}
+
+export function lansiaMap(row: LansiaRow) {
   return {
     id: row.id,
     warga_id: row.warga_id,
