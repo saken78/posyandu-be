@@ -88,7 +88,7 @@ export class LansiaService {
           w.kategori AS warga__kategori
       FROM periksa_lansia as p
           INNER JOIN warga w ON w.id = p.warga_id
-          where (w.nama like CONCAT ("%", ${query.q}, "%") or 
+          where (w.nama like CONCAT ("%", ${query.q}, "%") or
                  w.nik like concat ("%", ${query.q}, "%") )
           and p.tipe_kunjungan = ${query.tipe}
       ORDER BY p.tanggal_survey DESC, p.id DESC
@@ -99,7 +99,7 @@ export class LansiaService {
       SELECT COUNT(*) AS total
       FROM periksa_lansia p
       INNER JOIN warga w ON w.id = p.warga_id
-      where (w.nama like CONCAT ("%", ${query.q}, "%") or 
+      where (w.nama like CONCAT ("%", ${query.q}, "%") or
                  w.nik like concat ("%", ${query.q}, "%") )
           and p.tipe_kunjungan = ${query.tipe}`;
     } else if (!query.q && query.tipe) {
@@ -169,7 +169,7 @@ export class LansiaService {
       SELECT COUNT(*) AS total
       FROM periksa_lansia p
       INNER JOIN warga w ON w.id = p.warga_id
-      where w.nama like CONCAT ("%", ${query.q}, "%") or 
+      where w.nama like CONCAT ("%", ${query.q}, "%") or
             w.nik like concat ("%", ${query.q}, "%")`;
     } else if (!query.tipe && !query.q) {
       data_raw = await prisma.$queryRaw<LansiaRow[]>`
