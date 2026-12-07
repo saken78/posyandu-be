@@ -218,4 +218,29 @@ export class LansiaService {
       page: query.page,
     };
   }
+
+  async deleteScreening(id: string): Promise<{ message: string }> {
+    const exist = await prisma.periksa_lansia.findUnique({
+      where: {
+        id: id,
+      },
+    });
+
+    if (!exist) {
+      throw new HttpException(
+        "Data screening lansia tidak di temukan",
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    await prisma.periksa_lansia.delete({
+      where: {
+        id: id,
+      },
+    });
+
+    return {
+      message: "Screening Lansia berhasil dihapus",
+    };
+  }
 }
