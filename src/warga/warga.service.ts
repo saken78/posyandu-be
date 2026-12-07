@@ -1,9 +1,15 @@
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
-import type { warga_kategori } from "../generated/enums.js";
-import { prisma } from "../lib/prisma.js";
-import type { CreateWargaRequest, WargaResponse } from "./warga.model.js";
 import { WINSTON_MODULE_PROVIDER } from "nest-winston";
 import type { Logger } from "winston";
+import type { TotalRow } from "../dewasa/dewasa.model.js";
+import { WargaMap } from "../lib/helper.js";
+import { prisma } from "../lib/prisma.js";
+import type {
+  CreateWargaRequest,
+  SearchWargaQuery,
+  WargaResponse,
+  WargaRow,
+} from "./warga.model.js";
 
 @Injectable()
 export class WargaService {
@@ -19,6 +25,33 @@ export class WargaService {
 
     if (exist) {
       throw new HttpException("NIK already exist", HttpStatus.CONFLICT);
+    }
+
+    if (request.kategori === "Ibu_Hamil" && request.jenis_kelamin === "L") {
+      throw new HttpException(
+        "Jenis Kelamin harus perempuan",
+        HttpStatus.CONFLICT,
+      );
+    }
+
+    if (request.kategori === "Balita") {
+      const birthDate = request.tanggal_lahir;
+      const today = new Date();
+
+      let totalMonths =
+        (today.getFullYear() - birthDate.getFullYear()) * 12 +
+        (today.getMonth() - birthDate.getMonth());
+
+      if (today.getDate() < birthDate.getDate()) {
+        totalMonths--;
+      }
+
+      if (totalMonths < 0 || totalMonths > 59) {
+        throw new HttpException(
+          "Usia sudah melebihi masa balita, Ubah kategori anda !!!",
+          HttpStatus.CONFLICT,
+        );
+      }
     }
 
     const data = await prisma.warga.create({
@@ -54,45 +87,40 @@ export class WargaService {
     return data;
   }
 
-  async search(
-    take: number,
-    page: number,
-    q?: string,
-    kategori?: warga_kategori,
-  ) {
+  async search(query: SearchWargaQuery) {
     this.logger.info("WargaService-search: executed ...");
-    const offset = (page - 1) * take;
-    const where = {
-      ...(kategori ? { kategori } : {}),
-      ...(q
-        ? {
-            OR: [
-              { nama: { contains: q } },
-              { nik: { contains: q } },
-              { no_kk: { contains: q } },
-            ],
-          }
-        : {}),
-    };
-    const [data, total] = await prisma.$transaction([
-      prisma.warga.findMany({
-        where,
-        take: take,
-        skip: offset,
-        orderBy: {
-          created_at: "desc",
-        },
-      }),
+    const offset = (query.page - 1) * query.take;
+    const data_raw = await prisma.$queryRaw<WargaRow[]>`
+        SELECT 
+            w.id, w.no_kk, w.nik, w.nama,
+            w.jenis_kelamin, w.tanggal_lahir,
+            w.kategori, w.golongan_darah, w.anak_ke,
+            w.bb_lahir, w.pb_lahir, w.alamat_ktp, w.alamat_tinggal
+        FROM warga as w
+        where (
+                w.nama like CONCAT("%", ${query.q}, "%")
+                or w.nik like concat("%", ${query.q}, "%")
+                or w.no_kk like CONCAT("%", ${query.q}, "%")
+        )
+        ORDER BY w.created_at DESC
+        LIMIT ${query.take}
+        OFFSET ${offset};`;
 
-      prisma.warga.count({
-        where,
-      }),
-    ]);
+    const total_raw = await prisma.$queryRaw<TotalRow[]>`
+        select COUNT(*) as total
+        from warga as w
+        where (
+                w.nama like CONCAT("%", ${query.q}, "%")
+                or w.nik like concat("%", ${query.q}, "%")
+                or w.no_kk like CONCAT("%", ${query.q}, "%")
+        );`;
+    const data = data_raw.map((row: WargaRow) => WargaMap(row));
+    const total = Number(total_raw[0]?.total ?? 0);
 
     return {
       data: data,
-      page: page,
-      take: take,
+      page: query.page,
+      take: query.take,
       total: total,
     };
   }

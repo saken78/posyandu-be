@@ -37,11 +37,10 @@ export class WargaController {
 
   @Get("/warga")
   @UseGuards(CookiesChecker)
-  async searchPag(
+  async search(
     @Query(new ZodValidationPipe(SearchWargaSchema)) query: SearchWargaQuery,
   ) {
-    const { q, kategori, take, page } = query;
-    const result = await this.wargaService.search(take, page, q, kategori);
+    const result = await this.wargaService.search(query);
     return jsonList(result);
   }
 
