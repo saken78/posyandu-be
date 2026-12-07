@@ -1,9 +1,17 @@
 export type JenisKelamin = "L" | "P";
 
-export type KategoriLILA = "Balita" | "Remaja" | "Dewasa" | "Lansia";
+export type KategoriLILA =
+  | "Balita"
+  | "Ibu_Hamil"
+  | "Remaja"
+  | "Dewasa"
+  | "Lansia";
 
 export type MetodeLIKA = "WHO 2006 head circumference-for-age";
-export type MetodeLILA = "WHO MUAC cut-offs" | "WHO adult MUAC cut-offs";
+export type MetodeLILA =
+  | "WHO MUAC cut-offs"
+  | "WHO pregnant MUAC cut-offs"
+  | "WHO adult MUAC cut-offs";
 
 export type DataLIKA = {
   nilaiCm: number | null | undefined;

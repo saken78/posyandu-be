@@ -7,7 +7,9 @@ export function hitungLILA(data: DataLILA): HasilLILA {
   const metode =
     data.kategori === "Balita"
       ? "WHO MUAC cut-offs"
-      : "WHO adult MUAC cut-offs";
+      : data.kategori === "Ibu_Hamil"
+        ? "WHO pregnant MUAC cut-offs"
+        : "WHO adult MUAC cut-offs";
 
   if (nilai === null) {
     return { nilai: null, kategori: null, metode };

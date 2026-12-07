@@ -15,11 +15,12 @@ import { PraSekolahModule } from "./pra_sekolah/pra_sekolah.module.js";
 import { RemajaModule } from "./remaja/remaja.module.js";
 import { TokenModule } from "./token/token.module.js";
 import { WargaModule } from "./warga/warga.module.js";
+import { IbuHamilModule } from "./ibu_hamil/ibu_hamil.module.js";
 
 @Module({
   imports: [
-    AuthModule,
     JwtModule.register({}),
+    AuthModule,
     CommonModule,
     WargaModule,
     BalitaModule,
@@ -28,6 +29,7 @@ import { WargaModule } from "./warga/warga.module.js";
     DewasaModule,
     RemajaModule,
     LansiaModule,
+    IbuHamilModule,
   ],
   controllers: [],
   providers: [],

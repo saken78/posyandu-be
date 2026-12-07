@@ -82,6 +82,7 @@ export function klasifikasikanLIKA(zScore: number): string {
 /**
  * Ambang LILA (MUAC):
  * - Balita 6-59 bulan: WHO MUAC 11.5 / 12.5 cm.
+ * - Ibu hamil: < 23.5 cm = KEK, >= 23.5 cm = Normal.
  * - Remaja/dewasa/lansia: ambang tetap per jenis kelamin (L < 23, P < 25 cm).
  */
 export function klasifikasikanLILA(
@@ -93,6 +94,10 @@ export function klasifikasikanLILA(
     if (nilaiCm < 11.5) return "Gizi Buruk";
     if (nilaiCm < 12.5) return "Gizi Kurang";
     return "Normal";
+  }
+
+  if (kategori === "Ibu_Hamil") {
+    return nilaiCm < 23.5 ? "KEK" : "Normal";
   }
 
   if (jenisKelamin !== "L" && jenisKelamin !== "P") {

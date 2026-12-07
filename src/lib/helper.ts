@@ -1,7 +1,9 @@
 import type { DewasaRow } from "../dewasa/dewasa.model.js";
+import type { IbuHamilRow } from "../ibu_hamil/ibu_hamil.model.js";
 import type { LansiaRow } from "../lansia/lansia.model.js";
 import type { GetAllPeriksaPraSekolahRow } from "../pra_sekolah/pra_sekolah.model.js";
 import type { RemajaRow } from "../remaja/remaja.model.js";
+import type { WargaRow } from "../warga/warga.model.js";
 
 export function angka(value: unknown): number | null {
   if (value === null || value === undefined) {
@@ -128,5 +130,48 @@ export function lansiaMap(row: LansiaRow) {
       tanggal_lahir: toDateOnly(row.warga__tanggal_lahir),
       kategori: row.warga__kategori,
     },
+  };
+}
+
+export function IbuHamilMap(row: IbuHamilRow) {
+  return {
+    id: row.id,
+    warga_id: row.warga_id,
+    tanggal_survey: toISOString(row.tanggal_survey),
+    periode_survey: row.periode_survey,
+    tipe_kunjungan: row.tipe_kunjungan,
+    berat_badan: angka(row.berat_badan),
+    tinggi_badan: angka(row.tinggi_badan),
+    lila: angka(row.lila),
+    kategori_lila: row.kategori_lila,
+    usia_kandungan: angka(row.usia_kandungan),
+    diastolic: angka(row.diastolic),
+    systolic: angka(row.systolic),
+    warga: {
+      id: row.warga__id,
+      nik: row.warga__nik,
+      nama: row.warga__nama,
+      jenis_kelamin: row.warga__jenis_kelamin,
+      tanggal_lahir: toDateOnly(row.warga__tanggal_lahir),
+      kategori: row.warga__kategori,
+    },
+  };
+}
+
+export function WargaMap(row: WargaRow) {
+  return {
+    id: row.id,
+    no_kk: row.no_kk,
+    nik: row.nik,
+    nama: row.nama,
+    jenis_kelamin: row.jenis_kelamin,
+    tanggal_lahir: toDateOnly(row.tanggal_lahir),
+    kategori: row.kategori,
+    alamat_ktp: row.alamat_ktp,
+    alamat_tinggal: row.alamat_tinggal,
+    golongan_darah: row.golongan_darah,
+    anak_ke: angka(row.anak_ke),
+    bb_lahir: angka(row.bb_lahir),
+    pb_lahir: angka(row.pb_lahir),
   };
 }
