@@ -2,13 +2,14 @@ import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { WINSTON_MODULE_PROVIDER } from "nest-winston";
 import type { Logger } from "winston";
 import type { TotalRow } from "../dewasa/dewasa.model.js";
-import { WargaMap } from "../lib/helper.js";
+import { wargaMap } from "../lib/helper.js";
 import { prisma } from "../lib/prisma.js";
 import type {
   CreateWargaRequest,
   SearchWargaQuery,
   WargaResponse,
   WargaRow,
+  WargaSearchResponse,
 } from "./warga.model.js";
 
 @Injectable()
@@ -61,13 +62,13 @@ export class WargaService {
         nama: request.nama,
         jenis_kelamin: request.jenis_kelamin,
         tanggal_lahir: request.tanggal_lahir,
-        alamat_ktp: request.alamat_ktp ?? null,
-        alamat_tinggal: request.alamat_tinggal ?? null,
+        alamat_ktp: request.alamat_ktp,
+        alamat_tinggal: request.alamat_tinggal,
         kategori: request.kategori,
         golongan_darah: request.golongan_darah ?? null,
         anak_ke: request.anak_ke ?? null,
-        bb_lahir: request.bb_lahir ?? null,
-        pb_lahir: request.pb_lahir ?? null,
+        bb_lahir: request.bb_lahir,
+        pb_lahir: request.pb_lahir,
       },
     });
 
@@ -87,7 +88,7 @@ export class WargaService {
     return data;
   }
 
-  async search(query: SearchWargaQuery) {
+  async search(query: SearchWargaQuery): Promise<WargaSearchResponse> {
     this.logger.info("WargaService-search: executed ...");
     const offset = (query.page - 1) * query.take;
     const data_raw = await prisma.$queryRaw<WargaRow[]>`
@@ -114,7 +115,7 @@ export class WargaService {
                 or w.nik like concat("%", ${query.q}, "%")
                 or w.no_kk like CONCAT("%", ${query.q}, "%")
         );`;
-    const data = data_raw.map((row: WargaRow) => WargaMap(row));
+    const data = data_raw.map((row: WargaRow) => wargaMap(row));
     const total = Number(total_raw[0]?.total ?? 0);
 
     return {

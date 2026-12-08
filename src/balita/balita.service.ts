@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { WINSTON_MODULE_PROVIDER } from "nest-winston";
 import type { Logger } from "winston";
-import { angka, toDateOnly, toISOString } from "../lib/helper.js";
+import { balitaMap } from "../lib/helper.js";
 import { prisma } from "../lib/prisma.js";
 import { hitungLIKA, hitungLILA, hitungUmurBulan } from "../lib/ukur.js";
 import {
@@ -164,28 +164,7 @@ export class BalitaService {
     }
 
     const total = Number(total_raw[0]?.total ?? 0);
-    const data = data_raw.map((row) => ({
-      id: row.id,
-      warga_id: row.warga_id,
-      tanggal_survey: toISOString(row.tanggal_survey),
-      periode_survey: row.periode_survey,
-      tipe_kunjungan: row.tipe_kunjungan,
-      usia_bulan: row.usia_bulan,
-      bb_terkini: angka(row.bb_terkini),
-      pb_terkini: angka(row.pb_terkini),
-      lika: angka(row.lika),
-      lila: angka(row.lila),
-      kategori_lika: row.kategori_lika,
-      kategori_lila: row.kategori_lila,
-      warga: {
-        id: row.warga__id,
-        nik: row.warga__nik,
-        nama: row.warga__nama,
-        jenis_kelamin: row.warga__jenis_kelamin,
-        tanggal_lahir: toDateOnly(row.warga__tanggal_lahir),
-        kategori: row.warga__kategori,
-      },
-    }));
+    const data = data_raw.map((row: BalitaRow) => balitaMap(row));
 
     if (data.length === 0) {
       throw new HttpException("Data Balita masih kosong", HttpStatus.NOT_FOUND);
@@ -243,24 +222,40 @@ export class BalitaService {
       umurBulan,
     });
 
+    const kategoriLika = lika.kategori;
+    if (kategoriLika === null) {
+      throw new HttpException(
+        "Kategori LIKA tidak dapat dihitung",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const lila = hitungLILA({
       nilaiCm: request.lila,
       kategori: "Balita",
     });
 
+    const kategoriLila = lila.kategori;
+    if (kategoriLila === null) {
+      throw new HttpException(
+        "Kategori LILA tidak dapat dihitung",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const data = await prisma.periksa_balita.create({
       data: {
         warga_id: warga.id,
         tanggal_survey: request.tanggal_survey,
-        periode_survey: request.periode_survey ?? null,
-        tipe_kunjungan: request.tipe_kunjungan ?? null,
-        usia_bulan: request.usia_bulan ?? null,
-        bb_terkini: request.bb_terkini ?? null,
-        pb_terkini: request.pb_terkini ?? null,
-        lika: request.lika ?? null,
-        lila: request.lila ?? null,
-        kategori_lika: lika.kategori,
-        kategori_lila: lila.kategori,
+        periode_survey: request.periode_survey,
+        tipe_kunjungan: request.tipe_kunjungan,
+        usia_bulan: request.usia_bulan,
+        bb_terkini: request.bb_terkini,
+        pb_terkini: request.pb_terkini,
+        lika: request.lika,
+        lila: request.lila,
+        kategori_lika: kategoriLika,
+        kategori_lila: kategoriLila,
       },
     });
 

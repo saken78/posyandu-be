@@ -1,5 +1,6 @@
 import z from "zod";
 import { periksa_ibu_hamil_tipe_kunjungan } from "../generated/enums.js";
+import type { Prisma } from "../generated/client.js";
 
 export const CreatePeriksaIbuHamilSchema = z.object({
   tanggal_survey: z.coerce.date(),
@@ -7,10 +8,10 @@ export const CreatePeriksaIbuHamilSchema = z.object({
   tipe_kunjungan: z.enum(["Datang_Langsung", "Kunjungan_Rumah"]),
   berat_badan: z.coerce.number().positive().finite(),
   tinggi_badan: z.coerce.number().positive().finite(),
-  lila: z.coerce.number().optional(),
-  usia_kandungan: z.number(),
-  systolic: z.number(),
-  diastolic: z.number(),
+  lila: z.coerce.number().positive(),
+  usia_kandungan: z.number().positive(),
+  systolic: z.number().positive(),
+  diastolic: z.number().positive(),
 });
 
 export type CreatePeriksaIbuHamilRequest = z.infer<
@@ -34,10 +35,10 @@ export type IbuHamilRow = {
   tanggal_survey: Date;
   periode_survey: string;
   tipe_kunjungan: "Datang_Langsung" | "Kunjungan_Rumah";
-  berat_badan: number;
-  tinggi_badan: number;
-  lila: number | null;
-  kategori_lila: string | null;
+  berat_badan: Prisma.Decimal;
+  tinggi_badan: Prisma.Decimal;
+  lila: Prisma.Decimal;
+  kategori_lila: string;
   usia_kandungan: number;
   diastolic: number;
   systolic: number;

@@ -7,7 +7,7 @@ import type {
 } from "./ibu_hamil.model.js";
 import { prisma } from "../lib/prisma.js";
 import { hitungLILA } from "../lib/ukur.js";
-import { IbuHamilMap } from "../lib/helper.js";
+import { ibuHamilMap } from "../lib/helper.js";
 
 @Injectable()
 export class IbuHamilService {
@@ -31,16 +31,24 @@ export class IbuHamilService {
       jenisKelamin: "P",
     });
 
+    const kategoriLila = lila.kategori;
+    if (kategoriLila === null) {
+      throw new HttpException(
+        "Kategori LILA tidak dapat dihitung",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const data = await prisma.periksa_ibu_hamil.create({
       data: {
         warga_id: warga.id,
         tanggal_survey: request.tanggal_survey,
-        periode_survey: request.periode_survey ?? null,
-        tipe_kunjungan: request.tipe_kunjungan ?? null,
+        periode_survey: request.periode_survey,
+        tipe_kunjungan: request.tipe_kunjungan,
         berat_badan: request.berat_badan,
         tinggi_badan: request.tinggi_badan,
-        lila: request.lila ?? null,
-        kategori_lila: lila.kategori,
+        lila: request.lila,
+        kategori_lila: kategoriLila,
         usia_kandungan: request.usia_kandungan,
         systolic: request.systolic,
         diastolic: request.diastolic,
@@ -199,7 +207,7 @@ export class IbuHamilService {
       INNER JOIN warga w ON w.id = p.warga_id`;
     }
 
-    const data = data_raw.map((row: IbuHamilRow) => IbuHamilMap(row));
+    const data = data_raw.map((row: IbuHamilRow) => ibuHamilMap(row));
     const total = Number(total_raw[0]?.total ?? 0);
 
     if (data.length === 0) {

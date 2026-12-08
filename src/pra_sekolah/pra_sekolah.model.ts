@@ -1,4 +1,5 @@
 import z from "zod";
+import type { Prisma } from "../generated/client.js";
 import { periksa_pra_sekolah_tipe_kunjungan } from "../generated/enums.js";
 
 export const CreatePeriksaPraSekolahSchema = z.object({
@@ -7,8 +8,8 @@ export const CreatePeriksaPraSekolahSchema = z.object({
   tipe_kunjungan: z.enum(["Datang_Langsung", "Kunjungan_Rumah"]),
   berat_badan: z.coerce.number().positive().finite(),
   tinggi_badan: z.coerce.number().positive().finite(),
-  lika: z.coerce.number().optional(),
-  lingkar_perut: z.coerce.number().optional(),
+  lika: z.coerce.number().positive(),
+  lingkar_perut: z.coerce.number().positive(),
 });
 
 export type CreatePeriksaPraSekolahRequest = z.infer<
@@ -26,19 +27,19 @@ export type SearchPeriksaPraSekolahRequest = z.infer<
   typeof SearchPeriksaPraSekolahSchema
 >;
 
-export type GetAllPeriksaPraSekolahRow = {
+export type PraSekolahRow = {
   id: string;
   warga_id: string;
   tanggal_survey: Date;
   periode_survey: string;
   tipe_kunjungan: "Datang_Langsung" | "Kunjungan_Rumah";
-  berat_badan: number;
-  tinggi_badan: number;
-  lika: number | null;
-  kategori_lika: string | null;
-  lingkar_perut: number | null;
-  nilai_imt: number | null;
-  keterangan_imt: string | null;
+  berat_badan: Prisma.Decimal;
+  tinggi_badan: Prisma.Decimal;
+  lika: Prisma.Decimal;
+  kategori_lika: string;
+  lingkar_perut: Prisma.Decimal;
+  nilai_imt: Prisma.Decimal;
+  keterangan_imt: string;
   warga__id: string;
   warga__nik: string;
   warga__nama: string;
@@ -51,25 +52,25 @@ export type GetAllTotal = {
   total: number;
 };
 
-export type PraSekolahResponse = {
+export type PraSekolahItem = {
   id: string;
   warga_id: string;
-  tanggal_survey: string | null;
+  tanggal_survey: string;
   periode_survey: string;
   tipe_kunjungan: "Datang_Langsung" | "Kunjungan_Rumah";
-  berat_badan: number | null;
-  tinggi_badan: number | null;
-  lika: number | null;
-  kategori_lika: string | null;
-  lingkar_perut: number | null;
-  nilai_imt: number | null;
-  keterangan_imt: string | null;
+  berat_badan: number;
+  tinggi_badan: number;
+  lika: number;
+  kategori_lika: string;
+  lingkar_perut: number;
+  nilai_imt: number;
+  keterangan_imt: string;
   warga: {
     id: string;
     nik: string;
     nama: string;
     jenis_kelamin: "L" | "P";
-    tanggal_lahir: string | null;
+    tanggal_lahir: string;
     kategori: string;
   };
 };

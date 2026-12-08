@@ -47,17 +47,25 @@ export class DewasaService {
       jenisKelamin: warga.jenis_kelamin,
     });
 
+    const kategoriLila = lila.kategori;
+    if (kategoriLila === null) {
+      throw new HttpException(
+        "Kategori LILA tidak dapat dihitung",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const data = await prisma.periksa_dewasa.create({
       data: {
         warga_id: warga.id,
         tanggal_survey: request.tanggal_survey,
-        periode_survey: request.periode_survey ?? null,
-        tipe_kunjungan: request.tipe_kunjungan ?? null,
+        periode_survey: request.periode_survey,
+        tipe_kunjungan: request.tipe_kunjungan,
         berat_badan: request.berat_badan,
         tinggi_badan: request.tinggi_badan,
-        lila: request.lila ?? null,
-        kategori_lila: lila.kategori,
-        lingkar_perut: request.lingkar_perut ?? null,
+        lila: request.lila,
+        kategori_lila: kategoriLila,
+        lingkar_perut: request.lingkar_perut,
         nilai_imt: imt.imt,
         keterangan_imt: imt.keterangan,
       },

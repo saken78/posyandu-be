@@ -1,18 +1,16 @@
 import z from "zod";
-import {
-  periksa_balita_tipe_kunjungan,
-  warga_kategori,
-} from "../generated/enums.js";
+import type { Prisma } from "../generated/client.js";
+import { periksa_balita_tipe_kunjungan } from "../generated/enums.js";
 
 export const CreatePeriksaBalitaSchema = z.object({
   tanggal_survey: z.coerce.date(),
-  periode_survey: z.string().optional(),
-  tipe_kunjungan: z.enum(["Datang_Langsung", "Kunjungan_Rumah"]).optional(),
-  usia_bulan: z.coerce.number().int().optional(),
-  bb_terkini: z.coerce.number().optional(),
-  pb_terkini: z.coerce.number().optional(),
-  lika: z.coerce.number().optional(),
-  lila: z.coerce.number().optional(),
+  periode_survey: z.string(),
+  tipe_kunjungan: z.enum(["Datang_Langsung", "Kunjungan_Rumah"]),
+  usia_bulan: z.coerce.number().int(),
+  bb_terkini: z.coerce.number().positive(),
+  pb_terkini: z.coerce.number().positive(),
+  lika: z.coerce.number().positive(),
+  lila: z.coerce.number().positive(),
 });
 
 export type CreatePeriksaBalitaRequest = z.infer<
@@ -35,28 +33,47 @@ export type SearchPeriksaBalitaQuery = z.infer<
 export type BalitaRow = {
   id: string;
   warga_id: string;
-  tanggal_survey: Date | string | null;
-  periode_survey: string | null;
-  tipe_kunjungan: "Datang_Langsung" | "Kunjungan_Rumah" | null;
-  usia_bulan: number | null;
-  bb_terkini: number | string | null;
-  pb_terkini: number | string | null;
-  lika: number | string | null;
-  lila: number | string | null;
-  kategori_lika: string | null;
-  kategori_lila: string | null;
+  tanggal_survey: Date;
+  periode_survey: string;
+  tipe_kunjungan: "Datang_Langsung" | "Kunjungan_Rumah";
+  usia_bulan: number;
+  bb_terkini: Prisma.Decimal;
+  pb_terkini: Prisma.Decimal;
+  lika: Prisma.Decimal;
+  lila: Prisma.Decimal;
+  kategori_lika: string;
+  kategori_lila: string;
   warga__id: string;
   warga__nik: string;
   warga__nama: string;
   warga__jenis_kelamin: "L" | "P";
-  warga__tanggal_lahir: Date | string;
-  warga__kategori: warga_kategori;
+  warga__tanggal_lahir: Date;
+  warga__kategori: string;
+};
+
+export type BalitaItem = {
+  id: string;
+  warga_id: string;
+  tanggal_survey: string;
+  periode_survey: string;
+  tipe_kunjungan: periksa_balita_tipe_kunjungan;
+  usia_bulan: number;
+  bb_terkini: number;
+  pb_terkini: number;
+  lika: number;
+  lila: number;
+  kategori_lika: string;
+  kategori_lila: string;
+  warga: {
+    id: string;
+    nik: string;
+    nama: string;
+    jenis_kelamin: "L" | "P";
+    tanggal_lahir: string;
+    kategori: string;
+  };
 };
 
 export type GetAllTotal = {
   total: number;
 };
-
-export function enumKey(value: string | null): string | null {
-  return value?.replace(/[^\w]+/g, "_") ?? null;
-}

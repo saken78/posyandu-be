@@ -7,8 +7,8 @@ import { prisma } from "../lib/prisma.js";
 import { hitungLIKA, hitungUmurBulan } from "../lib/ukur.js";
 import type {
   CreatePeriksaPraSekolahRequest,
-  GetAllPeriksaPraSekolahRow,
   GetAllTotal,
+  PraSekolahRow,
   SearchPeriksaPraSekolahRequest,
 } from "./pra_sekolah.model.js";
 
@@ -22,10 +22,10 @@ export class PraSekolahService {
   async getAll(query: SearchPeriksaPraSekolahRequest) {
     this.logger.info("PraSekolahService-getAll: executed ...");
     const offset = (query.page - 1) * query.take;
-    let data_raw: GetAllPeriksaPraSekolahRow[] = [];
+    let data_raw: PraSekolahRow[] = [];
     let total_raw: GetAllTotal[] = [];
     if (query.q && query.tipe) {
-      data_raw = await prisma.$queryRaw<GetAllPeriksaPraSekolahRow[]>`
+      data_raw = await prisma.$queryRaw<PraSekolahRow[]>`
         select
             pp.id,
             pp.warga_id,
@@ -68,7 +68,7 @@ export class PraSekolahService {
             AND pp.tipe_kunjungan = ${query.tipe}
       `;
     } else if (!query.q && query.tipe) {
-      data_raw = await prisma.$queryRaw<GetAllPeriksaPraSekolahRow[]>`
+      data_raw = await prisma.$queryRaw<PraSekolahRow[]>`
         select
             pp.id,
             pp.warga_id,
@@ -105,7 +105,7 @@ export class PraSekolahService {
             pp.tipe_kunjungan = ${query.tipe}
       `;
     } else if (query.q && !query.tipe) {
-      data_raw = await prisma.$queryRaw<GetAllPeriksaPraSekolahRow[]>`
+      data_raw = await prisma.$queryRaw<PraSekolahRow[]>`
         select
             pp.id,
             pp.warga_id,
@@ -144,7 +144,7 @@ export class PraSekolahService {
             OR w.nik LIKE CONCAT('%', ${query.q}, '%')
       `;
     } else if (!query.q && !query.tipe) {
-      data_raw = await prisma.$queryRaw<GetAllPeriksaPraSekolahRow[]>`
+      data_raw = await prisma.$queryRaw<PraSekolahRow[]>`
         select
             pp.id,
             pp.warga_id,
@@ -179,9 +179,7 @@ export class PraSekolahService {
     }
 
     const total = Number(total_raw[0]?.total ?? 0);
-    const data = data_raw.map((row: GetAllPeriksaPraSekolahRow) =>
-      praSekolahMap(row),
-    );
+    const data = data_raw.map((row: PraSekolahRow) => praSekolahMap(row));
 
     if (data.length === 0) {
       throw new HttpException(
@@ -199,7 +197,7 @@ export class PraSekolahService {
 
   async getByNIK(nik: string) {
     this.logger.info("PraSekolahService-getByNIK: executed ...");
-    const data = await prisma.$queryRaw<GetAllPeriksaPraSekolahRow[]>`
+    const data = await prisma.$queryRaw<PraSekolahRow[]>`
       select
           pp.id,
           pp.warga_id,
@@ -293,17 +291,25 @@ export class PraSekolahService {
       umurBulan,
     });
 
+    const kategoriLika = lika.kategori;
+    if (kategoriLika === null) {
+      throw new HttpException(
+        "Kategori LIKA tidak dapat dihitung",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const data = await prisma.periksa_pra_sekolah.create({
       data: {
         warga_id: warga.id,
         tanggal_survey: request.tanggal_survey,
-        periode_survey: request.periode_survey ?? null,
-        tipe_kunjungan: request.tipe_kunjungan ?? null,
+        periode_survey: request.periode_survey,
+        tipe_kunjungan: request.tipe_kunjungan,
         berat_badan: request.berat_badan,
         tinggi_badan: request.tinggi_badan,
-        lika: request.lika ?? null,
-        kategori_lika: lika.kategori,
-        lingkar_perut: request.lingkar_perut ?? null,
+        lika: request.lika,
+        kategori_lika: kategoriLika,
+        lingkar_perut: request.lingkar_perut,
         nilai_imt: imt.imt,
         keterangan_imt: imt.keterangan,
       },
