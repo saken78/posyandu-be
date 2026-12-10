@@ -7,7 +7,6 @@ import {
   Post,
   Query,
   UseGuards,
-  UsePipes,
 } from "@nestjs/common";
 import { ZodValidationPipe } from "../auth/zod-validation.pipe.js";
 import { CookiesChecker } from "../common/auth-guard.js";
@@ -27,9 +26,8 @@ export class WargaController {
 
   @Post("/warga")
   @UseGuards(CookiesChecker)
-  @UsePipes(new ZodValidationPipe(CreateWargaSchema))
   async addWarga(
-    @Body() request: CreateWargaRequest,
+    @Body(new ZodValidationPipe(CreateWargaSchema)) request: CreateWargaRequest,
   ): Promise<{ data: WargaResponse }> {
     const result = await this.wargaService.create(request);
     return jsonCreated(result);

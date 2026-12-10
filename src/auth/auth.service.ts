@@ -229,6 +229,15 @@ export class AuthService {
       maxAge: 60 * 60 * 24 * 7 * 1000,
     });
 
+    const expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    const token_hash = await argon2.hash(refresh_token, {
+      memoryCost: 65536,
+      timeCost: 3,
+    });
+
+    await prisma.$executeRaw`update users set rt_hash = ${token_hash}, expires_at = ${expires_at} where id = ${user.id}`;
+
     this.logger.info("AuthService-changeName: executed successfully");
   }
 

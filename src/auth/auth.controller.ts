@@ -3,14 +3,11 @@ import {
   Controller,
   Delete,
   Get,
-  HttpException,
-  HttpStatus,
   Patch,
   Post,
   Req,
   Res,
   UseGuards,
-  UsePipes,
 } from "@nestjs/common";
 import type { Response } from "express";
 import { CookiesChecker } from "../common/auth-guard.js";
@@ -19,7 +16,6 @@ import {
   AuthResponse,
   ChangeNameSchema,
   ChangePasswordSchema,
-  DeleteAccountSchema,
   LoginSchema,
   MeResponse,
   RegisterSchema,
@@ -36,18 +32,16 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("/auth")
-  @UsePipes(new ZodValidationPipe(RegisterSchema))
   async register(
-    @Body() request: RegisterRequest,
+    @Body(new ZodValidationPipe(RegisterSchema)) request: RegisterRequest,
   ): Promise<{ data: AuthResponse }> {
     const result = await this.authService.create(request);
     return jsonCreated(result);
   }
 
   @Post("/auth/login")
-  @UsePipes(new ZodValidationPipe(LoginSchema))
   async login(
-    @Body() request: LoginRequest,
+    @Body(new ZodValidationPipe(LoginSchema)) request: LoginRequest,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ data: AuthResponse }> {
     const result = await this.authService.login(request, res);
@@ -70,25 +64,21 @@ export class AuthController {
 
   @Patch("/auth/name")
   @UseGuards(CookiesChecker)
-  @UsePipes(new ZodValidationPipe(ChangeNameSchema))
   async changeName(
-    @Body() body: ChangeNameRequest,
+    @Body(new ZodValidationPipe(ChangeNameSchema)) body: ChangeNameRequest,
     @Req() req: any,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ data: string }> {
     const user = req.user as MeResponse;
-    if (!body) {
-      throw new HttpException("fullname required!", HttpStatus.BAD_REQUEST);
-    }
     await this.authService.changeName(user.id, body, res);
     return jsonOK("Name changed successfully");
   }
 
   @Patch("/auth/current")
   @UseGuards(CookiesChecker)
-  @UsePipes(new ZodValidationPipe(ChangePasswordSchema))
   async changePassword(
-    @Body() body: ChangePasswordRequest,
+    @Body(new ZodValidationPipe(ChangePasswordSchema))
+    body: ChangePasswordRequest,
     @Req() req: any,
   ): Promise<{ data: string }> {
     const user = req.user as MeResponse;
@@ -109,7 +99,6 @@ export class AuthController {
 
   @Delete("/auth/delete_account")
   @UseGuards(CookiesChecker)
-  @UsePipes(new ZodValidationPipe(DeleteAccountSchema))
   async deleteAccount(
     @Req() req: any,
     @Res({ passthrough: true }) res: Response,

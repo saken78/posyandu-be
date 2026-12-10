@@ -12,7 +12,7 @@ export const LoginSchema = z.object({
 });
 
 export const ChangeNameSchema = z.object({
-  fullname: z.string().optional(),
+  fullname: z.string(),
 });
 
 export const ChangePasswordSchema = z.object({
@@ -20,15 +20,10 @@ export const ChangePasswordSchema = z.object({
   password: z.string().min(8),
 });
 
-export const DeleteAccountSchema = z.object({
-  email: z.email(),
-});
-
 export type ChangePasswordRequest = z.infer<typeof ChangePasswordSchema>;
 export type ChangeNameRequest = z.infer<typeof ChangeNameSchema>;
 export type RegisterRequest = z.infer<typeof RegisterSchema>;
 export type LoginRequest = z.infer<typeof LoginSchema>;
-export type DeleteAccountRequest = z.infer<typeof DeleteAccountSchema>;
 
 export class AuthResponse {
   id!: string;
@@ -40,5 +35,5 @@ export class AuthResponse {
 export class MeResponse {
   id!: string;
   username!: string;
-  fullanme?: string | null;
+  fullname?: string | null;
 }
