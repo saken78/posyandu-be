@@ -51,13 +51,14 @@ model periksa_ibu_hamil {
 }
 
 model users {
-  id         String    @id @default(dbgenerated("(uuid())")) @db.Char(70)
-  username   String    @unique(map: "username") @db.VarChar(50)
-  password   String    @db.VarChar(255)
-  created_at DateTime? @default(now()) @db.Timestamp(0)
-  fullname   String?   @db.VarChar(100)
-  expires_at DateTime? @db.Timestamp(0)
-  rt_hash    String?   @db.VarChar(255)
+  id            String    @id @default(dbgenerated("(uuid())")) @db.Char(70)
+  username      String    @unique(map: "username") @db.VarChar(50)
+  password      String    @db.VarChar(255)
+  created_at    DateTime? @default(now()) @db.Timestamp(0)
+  fullname      String?   @db.VarChar(100)
+  token_version Int       @default(0)
+  expires_at    DateTime? @db.Timestamp(0)
+  rt_hash       String?   @db.VarChar(255)
 }
 
 model warga {

@@ -87,6 +87,7 @@ export class AuthService {
       sub: user.id,
       email: user.username,
       fullname: user.fullname,
+      token_version: user.token_version,
       exp: Math.floor(Date.now() / 1000) + 60 * 15,
       iat: Math.floor(Date.now() / 1000),
     };
@@ -317,6 +318,9 @@ export class AuthService {
       data: {
         expires_at: null,
         rt_hash: null,
+        token_version: {
+          increment: 1,
+        },
       },
     });
 
