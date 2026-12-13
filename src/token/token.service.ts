@@ -52,6 +52,7 @@ export class TokenService {
       sub: user.id,
       email: user.username,
       fullname: user.fullname,
+      token_version: user.token_version + 1,
       exp: Math.floor(Date.now() / 1000) + 60 * 15,
       iat: Math.floor(Date.now() / 1000),
     };
@@ -101,6 +102,17 @@ export class TokenService {
       timeCost: 3,
     });
 
-    await prisma.$executeRaw`update users set rt_hash = ${token_hash}, expires_at = ${expires_at} where id = ${user.id}`;
+    await prisma.users.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        rt_hash: token_hash,
+        expires_at: expires_at,
+        token_version: {
+          increment: 1,
+        },
+      },
+    });
   }
 }
