@@ -8,7 +8,6 @@ import {
 import { JwtService } from "@nestjs/jwt";
 import { SECRET } from "../lib/secret.js";
 import type { JWTPayload } from "../token/token.model.js";
-import { prisma } from "../lib/prisma.js";
 
 @Injectable()
 export class CookiesChecker implements CanActivate {
@@ -36,22 +35,6 @@ export class CookiesChecker implements CanActivate {
 
     if (!payload) {
       throw new HttpException("AdminGuard: Forbidden user", 403);
-    }
-
-    const user = await prisma.users.findUnique({
-      where: {
-        id: payload.sub,
-      },
-      select: {
-        token_version: true,
-      },
-    });
-
-    if (!user || user.token_version !== payload.token_version) {
-      throw new HttpException(
-        "Invalid or revoked token",
-        HttpStatus.UNAUTHORIZED,
-      );
     }
 
     req.user = {

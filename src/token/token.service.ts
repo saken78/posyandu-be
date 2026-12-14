@@ -52,7 +52,6 @@ export class TokenService {
       sub: user.id,
       email: user.username,
       fullname: user.fullname,
-      token_version: user.token_version + 1,
       exp: Math.floor(Date.now() / 1000) + 60 * 15,
       iat: Math.floor(Date.now() / 1000),
     };
@@ -109,9 +108,6 @@ export class TokenService {
       data: {
         rt_hash: token_hash,
         expires_at: expires_at,
-        token_version: {
-          increment: 1,
-        },
       },
     });
   }
