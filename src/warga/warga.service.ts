@@ -1,20 +1,21 @@
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { WINSTON_MODULE_PROVIDER } from "nest-winston";
 import type { Logger } from "winston";
-import type { TotalRow } from "../dewasa/dewasa.model.js";
-import { wargaMap } from "../lib/helper.js";
 import { prisma } from "../lib/prisma.js";
 import type {
   CreateWargaRequest,
   SearchWargaQuery,
   WargaResponse,
-  WargaRow,
   WargaSearchResponse,
 } from "./warga.model.js";
+import { WargaQuery } from "./warga.query.js";
 
 @Injectable()
 export class WargaService {
-  constructor(@Inject(WINSTON_MODULE_PROVIDER) private logger: Logger) {}
+  constructor(
+    @Inject(WINSTON_MODULE_PROVIDER) private logger: Logger,
+    private readonly wargaQuery: WargaQuery,
+  ) {}
 
   async create(request: CreateWargaRequest): Promise<WargaResponse> {
     this.logger.info("WargaService-create: executed ...");
@@ -91,38 +92,13 @@ export class WargaService {
   async search(query: SearchWargaQuery): Promise<WargaSearchResponse> {
     this.logger.info("WargaService-search: executed ...");
     const offset = (query.page - 1) * query.take;
-    const data_raw = await prisma.$queryRaw<WargaRow[]>`
-        SELECT 
-            w.id, w.no_kk, w.nik, w.nama,
-            w.jenis_kelamin, w.tanggal_lahir,
-            w.kategori, w.golongan_darah, w.anak_ke,
-            w.bb_lahir, w.pb_lahir, w.alamat_ktp, w.alamat_tinggal
-        FROM warga as w
-        where (
-                w.nama like CONCAT("%", ${query.q}, "%")
-                or w.nik like concat("%", ${query.q}, "%")
-                or w.no_kk like CONCAT("%", ${query.q}, "%")
-        )
-        ORDER BY w.created_at DESC
-        LIMIT ${query.take}
-        OFFSET ${offset};`;
-
-    const total_raw = await prisma.$queryRaw<TotalRow[]>`
-        select COUNT(*) as total
-        from warga as w
-        where (
-                w.nama like CONCAT("%", ${query.q}, "%")
-                or w.nik like concat("%", ${query.q}, "%")
-                or w.no_kk like CONCAT("%", ${query.q}, "%")
-        );`;
-    const data = data_raw.map((row: WargaRow) => wargaMap(row));
-    const total = Number(total_raw[0]?.total ?? 0);
+    const result = await this.wargaQuery.QuerySearchWarga(query, offset);
 
     return {
-      data: data,
+      data: result.data,
       page: query.page,
       take: query.take,
-      total: total,
+      total: result.total,
     };
   }
 
