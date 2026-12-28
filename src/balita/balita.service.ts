@@ -1,180 +1,32 @@
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { WINSTON_MODULE_PROVIDER } from "nest-winston";
 import type { Logger } from "winston";
-import { balitaMap } from "../lib/helper.js";
 import { prisma } from "../lib/prisma.js";
 import { hitungLIKA, hitungLILA, hitungUmurBulan } from "../lib/ukur.js";
 import {
-  type BalitaRow,
   type CreatePeriksaBalitaRequest,
-  type GetAllTotal,
   type SearchPeriksaBalitaQuery,
 } from "./balita.model.js";
+import { BalitaQuery } from "./balita.query.js";
 
 @Injectable()
 export class BalitaService {
   constructor(
     @Inject(WINSTON_MODULE_PROVIDER)
     private logger: Logger,
+    private readonly balitaQuery: BalitaQuery,
   ) {}
 
   async getAll(query: SearchPeriksaBalitaQuery) {
     this.logger.info("BalitaService-getAll: executed ...");
     const offset = (query.page - 1) * query.take;
-    let data_raw: BalitaRow[] = [];
-    let total_raw: GetAllTotal[] = [];
-
-    if (query.q && query.tipe) {
-      data_raw = await prisma.$queryRaw<BalitaRow[]>`
-      SELECT
-          p.id,
-          p.warga_id,
-          p.tanggal_survey,
-          p.periode_survey,
-          p.tipe_kunjungan,
-          p.usia_bulan,
-          p.bb_terkini,
-          p.pb_terkini,
-          p.lika,
-          p.lila,
-          p.kategori_lika,
-          p.kategori_lila,
-          w.id AS warga__id,
-          w.nik AS warga__nik,
-          w.nama AS warga__nama,
-          w.jenis_kelamin AS warga__jenis_kelamin,
-          w.tanggal_lahir AS warga__tanggal_lahir,
-          w.kategori AS warga__kategori
-      FROM periksa_balita p
-          INNER JOIN warga w ON w.id = p.warga_id
-          where (w.nama  like CONCAT ("%", ${query.q}, "%") or 
-                 w.nik like concat ("%", ${query.q}, "%") )
-          and p.tipe_kunjungan = ${query.tipe}
-      ORDER BY p.tanggal_survey DESC, p.id DESC
-      LIMIT ${query.take}
-      OFFSET ${offset}`;
-
-      total_raw = await prisma.$queryRaw<GetAllTotal[]>`
-      SELECT COUNT(*) AS total
-      FROM periksa_balita p
-      INNER JOIN warga w ON w.id = p.warga_id
-      where (w.nama  like CONCAT ("%", ${query.q}, "%") or 
-                 w.nik like concat ("%", ${query.q}, "%") )
-          and p.tipe_kunjungan = ${query.tipe}`;
-    } else if (!query.q && query.tipe) {
-      data_raw = await prisma.$queryRaw<BalitaRow[]>`
-      SELECT
-          p.id,
-          p.warga_id,
-          p.tanggal_survey,
-          p.periode_survey,
-          p.tipe_kunjungan,
-          p.usia_bulan,
-          p.bb_terkini,
-          p.pb_terkini,
-          p.lika,
-          p.lila,
-          p.kategori_lika,
-          p.kategori_lila,
-          w.id AS warga__id,
-          w.nik AS warga__nik,
-          w.nama AS warga__nama,
-          w.jenis_kelamin AS warga__jenis_kelamin,
-          w.tanggal_lahir AS warga__tanggal_lahir,
-          w.kategori AS warga__kategori
-      FROM periksa_balita p
-          INNER JOIN warga w ON w.id = p.warga_id
-          where p.tipe_kunjungan = ${query.tipe}
-      ORDER BY p.tanggal_survey DESC, p.id DESC
-      LIMIT ${query.take}
-      OFFSET ${offset}`;
-
-      total_raw = await prisma.$queryRaw<GetAllTotal[]>`
-      SELECT COUNT(*) AS total
-      FROM periksa_balita p
-      INNER JOIN warga w ON w.id = p.warga_id
-      where p.tipe_kunjungan = ${query.tipe}`;
-    } else if (!query.tipe && query.q) {
-      data_raw = await prisma.$queryRaw<BalitaRow[]>`
-      SELECT
-          p.id,
-          p.warga_id,
-          p.tanggal_survey,
-          p.periode_survey,
-          p.tipe_kunjungan,
-          p.usia_bulan,
-          p.bb_terkini,
-          p.pb_terkini,
-          p.lika,
-          p.lila,
-          p.kategori_lika,
-          p.kategori_lila,
-          w.id AS warga__id,
-          w.nik AS warga__nik,
-          w.nama AS warga__nama,
-          w.jenis_kelamin AS warga__jenis_kelamin,
-          w.tanggal_lahir AS warga__tanggal_lahir,
-          w.kategori AS warga__kategori
-      FROM periksa_balita p
-          INNER JOIN warga w ON w.id = p.warga_id
-      where
-            w.nama like CONCAT("%", ${query.q}, "%")
-            or w.nik like concat("%", ${query.q}, "%")
-      ORDER BY p.tanggal_survey DESC, p.id DESC
-      LIMIT ${query.take}
-      OFFSET ${offset}`;
-
-      total_raw = await prisma.$queryRaw<GetAllTotal[]>`
-      SELECT COUNT(*) AS total
-      FROM periksa_balita p
-      INNER JOIN warga w ON w.id = p.warga_id
-      where w.nama  like CONCAT ("%", ${query.q}, "%") or 
-            w.nik like concat ("%", ${query.q}, "%")`;
-    } else if (!query.q && !query.tipe) {
-      data_raw = await prisma.$queryRaw<BalitaRow[]>`
-      SELECT
-          p.id,
-          p.warga_id,
-          p.tanggal_survey,
-          p.periode_survey,
-          p.tipe_kunjungan,
-          p.usia_bulan,
-          p.bb_terkini,
-          p.pb_terkini,
-          p.lika,
-          p.lila,
-          p.kategori_lika,
-          p.kategori_lila,
-          w.id AS warga__id,
-          w.nik AS warga__nik,
-          w.nama AS warga__nama,
-          w.jenis_kelamin AS warga__jenis_kelamin,
-          w.tanggal_lahir AS warga__tanggal_lahir,
-          w.kategori AS warga__kategori
-      FROM periksa_balita p
-          INNER JOIN warga w ON w.id = p.warga_id
-      ORDER BY p.tanggal_survey DESC, p.id DESC
-      LIMIT ${query.take}
-      OFFSET ${offset}`;
-
-      total_raw = await prisma.$queryRaw<GetAllTotal[]>`
-      SELECT COUNT(*) AS total
-      FROM periksa_balita p
-      INNER JOIN warga w ON w.id = p.warga_id`;
-    }
-
-    const total = Number(total_raw[0]?.total ?? 0);
-    const data = data_raw.map((row: BalitaRow) => balitaMap(row));
-
-    if (data.length === 0) {
-      throw new HttpException("Data Balita masih kosong", HttpStatus.NOT_FOUND);
-    }
+    const result = await this.balitaQuery.GetAll(query, offset);
 
     return {
-      data: data,
+      data: result.data,
       page: query.page,
       take: query.take,
-      total: total,
+      total: result.total,
     };
   }
 
