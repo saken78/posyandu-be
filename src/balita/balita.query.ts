@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { balitaMap } from "../lib/helper.js";
 import { prisma } from "../lib/prisma.js";
 import type {
@@ -157,9 +157,9 @@ export class BalitaQuery {
     const total = Number(total_raw[0]?.total ?? 0);
     const data = data_raw.map((row: BalitaRow) => balitaMap(row));
 
-    if (data.length === 0) {
-      throw new HttpException("Data Balita masih kosong", HttpStatus.NOT_FOUND);
-    }
+    // if (data.length === 0) {
+    //   throw new HttpException("Data Balita masih kosong", HttpStatus.NOT_FOUND);
+    // }
 
     return {
       data: data,

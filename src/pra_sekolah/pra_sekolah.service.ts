@@ -181,12 +181,13 @@ export class PraSekolahService {
     const total = Number(total_raw[0]?.total ?? 0);
     const data = data_raw.map((row: PraSekolahRow) => praSekolahMap(row));
 
-    if (data.length === 0) {
-      throw new HttpException(
-        "Data Anak Pra sekolah masih kosong",
-        HttpStatus.NOT_FOUND,
-      );
-    }
+    // if (data.length === 0) {
+    //   throw new HttpException(
+    //     "Data Anak Pra sekolah masih kosong",
+    //     HttpStatus.NOT_FOUND,
+    //   );
+    // }
+
     return {
       data: data,
       page: query.page,

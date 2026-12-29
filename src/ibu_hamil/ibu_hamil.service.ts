@@ -210,12 +210,12 @@ export class IbuHamilService {
     const data = data_raw.map((row: IbuHamilRow) => ibuHamilMap(row));
     const total = Number(total_raw[0]?.total ?? 0);
 
-    if (data.length === 0) {
-      throw new HttpException(
-        "Data Ibu hamil masih kosong",
-        HttpStatus.NOT_FOUND,
-      );
-    }
+    // if (data.length === 0) {
+    //   throw new HttpException(
+    //     "Data Ibu hamil masih kosong",
+    //     HttpStatus.NOT_FOUND,
+    //   );
+    // }
 
     return {
       data: data,

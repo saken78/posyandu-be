@@ -215,9 +215,9 @@ export class RemajaService {
     const total = Number(total_raw[0]?.total ?? 0);
     const data = data_raw.map((row: RemajaRow) => remajaMap(row));
 
-    if (data.length === 0) {
-      throw new HttpException("Data Remaja masih kosong", HttpStatus.NOT_FOUND);
-    }
+    // if (data.length === 0) {
+    //   throw new HttpException("Data Remaja masih kosong", HttpStatus.NOT_FOUND);
+    // }
 
     return {
       data: data,
