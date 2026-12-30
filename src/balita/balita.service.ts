@@ -61,12 +61,16 @@ export class BalitaService {
     });
 
     if (!warga) {
-      throw new HttpException("Warga tidak ditemukan", HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        "Warga bukan kategori Balita",
+        HttpStatus.NOT_FOUND,
+      );
     }
 
-    const umurBulan =
-      request.usia_bulan ??
-      hitungUmurBulan(warga.tanggal_lahir, request.tanggal_survey);
+    const umurBulan = hitungUmurBulan(
+      warga.tanggal_lahir,
+      request.tanggal_survey,
+    );
 
     const lika = hitungLIKA({
       nilaiCm: request.lika,
@@ -101,7 +105,7 @@ export class BalitaService {
         tanggal_survey: request.tanggal_survey,
         periode_survey: request.periode_survey,
         tipe_kunjungan: request.tipe_kunjungan,
-        usia_bulan: request.usia_bulan,
+        usia_bulan: umurBulan,
         bb_terkini: request.bb_terkini,
         pb_terkini: request.pb_terkini,
         lika: request.lika,

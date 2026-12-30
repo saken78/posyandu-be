@@ -6,7 +6,6 @@ export const CreatePeriksaBalitaSchema = z.object({
   tanggal_survey: z.coerce.date(),
   periode_survey: z.string(),
   tipe_kunjungan: z.enum(["Datang_Langsung", "Kunjungan_Rumah"]),
-  usia_bulan: z.coerce.number().int(),
   bb_terkini: z.coerce.number().positive(),
   pb_terkini: z.coerce.number().positive(),
   lika: z.coerce.number().positive(),
