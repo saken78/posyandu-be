@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -14,9 +15,11 @@ import { jsonCreated, jsonList, jsonOK } from "../lib/response.js";
 import {
   CreateWargaSchema,
   SearchWargaSchema,
+  UpdateWargaSchema,
   WargaResponse,
   type CreateWargaRequest,
   type SearchWargaQuery,
+  type UpdateWargaRequest,
 } from "./warga.model.js";
 import { WargaService } from "./warga.service.js";
 
@@ -46,6 +49,16 @@ export class WargaController {
   @UseGuards(CookiesChecker)
   async getByNIK(@Param("nik") nik: string): Promise<{ data: WargaResponse }> {
     const result = await this.wargaService.getByNIK(nik);
+    return jsonOK(result);
+  }
+
+  @Patch("/warga/:nik")
+  @UseGuards(CookiesChecker)
+  async updateWarga(
+    @Param("nik") nik: string,
+    @Body(new ZodValidationPipe(UpdateWargaSchema)) request: UpdateWargaRequest,
+  ) {
+    const result = await this.wargaService.updateWarga(nik, request);
     return jsonOK(result);
   }
 

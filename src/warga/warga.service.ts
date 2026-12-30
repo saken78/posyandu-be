@@ -1,10 +1,12 @@
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { WINSTON_MODULE_PROVIDER } from "nest-winston";
 import type { Logger } from "winston";
+import type { wargaUpdateInput } from "../generated/models.js";
 import { prisma } from "../lib/prisma.js";
 import type {
   CreateWargaRequest,
   SearchWargaQuery,
+  UpdateWargaRequest,
   WargaResponse,
   WargaSearchResponse,
 } from "./warga.model.js";
@@ -84,7 +86,7 @@ export class WargaService {
       },
     });
     if (!data) {
-      throw new HttpException("Data not found", HttpStatus.NOT_FOUND);
+      throw new HttpException("Warga tidak ditemukan", HttpStatus.NOT_FOUND);
     }
     return data;
   }
@@ -100,6 +102,58 @@ export class WargaService {
       take: query.take,
       total: result.total,
     };
+  }
+
+  async updateWarga(nik: string, request: UpdateWargaRequest) {
+    const exist = await prisma.warga.findUnique({
+      where: {
+        nik: nik,
+      },
+    });
+    if (!exist) {
+      throw new HttpException("Warga tidak ditemukan", HttpStatus.NOT_FOUND);
+    }
+
+    const payload: wargaUpdateInput = {};
+    if (request.nama !== undefined) {
+      payload.nama = request.nama;
+    }
+    if (request.alamat_ktp !== undefined) {
+      payload.alamat_ktp = request.alamat_ktp;
+    }
+    if (request.alamat_tinggal !== undefined) {
+      payload.alamat_tinggal = request.alamat_tinggal;
+    }
+    if (request.kategori !== undefined) {
+      if (exist.jenis_kelamin === "L" && request.kategori === "Ibu_Hamil") {
+        throw new HttpException(
+          "Periksa Kembali Kategori dan Jenis Kelamin",
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      payload.kategori = request.kategori;
+    }
+    if (request.golongan_darah !== undefined) {
+      payload.golongan_darah = request.golongan_darah;
+    }
+    if (request.anak_ke !== undefined) {
+      payload.anak_ke = request.anak_ke;
+    }
+    if (request.bb_lahir !== undefined) {
+      payload.bb_lahir = request.bb_lahir;
+    }
+    if (request.pb_lahir !== undefined) {
+      payload.pb_lahir = request.pb_lahir;
+    }
+
+    const data = await prisma.warga.update({
+      where: {
+        nik: nik,
+      },
+      data: payload,
+    });
+
+    return data;
   }
 
   async deleteWarga(id: string): Promise<{ message: string }> {

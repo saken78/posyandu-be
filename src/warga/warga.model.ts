@@ -19,6 +19,19 @@ export const CreateWargaSchema = z.object({
 
 export type CreateWargaRequest = z.infer<typeof CreateWargaSchema>;
 
+export const UpdateWargaSchema = z.object({
+  nama: z.string().min(1).optional(),
+  alamat_ktp: z.string().optional(),
+  alamat_tinggal: z.string().optional(),
+  kategori: z.enum(warga_kategori).optional(),
+  golongan_darah: z.string().optional().optional(),
+  anak_ke: z.coerce.number().int().optional(),
+  bb_lahir: z.coerce.number().positive().optional(),
+  pb_lahir: z.coerce.number().positive().optional(),
+});
+
+export type UpdateWargaRequest = z.infer<typeof UpdateWargaSchema>;
+
 export const SearchWargaSchema = z.object({
   q: z.string().trim(),
   take: z.coerce.number().int().min(1).max(100).default(10),
