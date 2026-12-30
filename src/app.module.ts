@@ -16,6 +16,7 @@ import { RemajaModule } from "./remaja/remaja.module.js";
 import { TokenModule } from "./token/token.module.js";
 import { WargaModule } from "./warga/warga.module.js";
 import { IbuHamilModule } from "./ibu_hamil/ibu_hamil.module.js";
+import { ReportModule } from "./report/report.module.js";
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { IbuHamilModule } from "./ibu_hamil/ibu_hamil.module.js";
     RemajaModule,
     LansiaModule,
     IbuHamilModule,
+    ReportModule,
   ],
   controllers: [],
   providers: [],
