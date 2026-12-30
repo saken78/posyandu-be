@@ -19,17 +19,13 @@ export class DewasaService {
       where: {
         nik: nik,
       },
-      include: {
-        periksa_dewasa: {
-          orderBy: {
-            tanggal_survey: "desc",
-          },
-        },
-      },
     });
 
     if (!warga) {
-      throw new HttpException("warga tidak ditemuakan", HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        "Warga bukan kategori Dewasa",
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     const imt = hitungIMT({

@@ -22,7 +22,10 @@ export class IbuHamilService {
     });
 
     if (!warga) {
-      throw new HttpException("warga tidak ditemuakan", HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        "Warga bukan kategori Ibu hamil",
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     const lila = hitungLILA({

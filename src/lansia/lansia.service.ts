@@ -23,7 +23,10 @@ export class LansiaService {
     });
 
     if (!warga) {
-      throw new HttpException("warga tidak ditemuakan", HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        "Warga bukan kategori Lansia",
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     const imt = hitungIMT({

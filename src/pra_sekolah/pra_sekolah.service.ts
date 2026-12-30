@@ -259,17 +259,13 @@ export class PraSekolahService {
         nik: nik,
         kategori: "Anak_Pra_Sekolah",
       },
-      include: {
-        periksa_pra_sekolah: {
-          orderBy: {
-            tanggal_survey: "desc",
-          },
-        },
-      },
     });
 
     if (!warga) {
-      throw new HttpException("Warga tidak ditemukan", HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        "Warga bukan kategori PraSekolah",
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     const imt = hitungIMT({
