@@ -17,6 +17,7 @@ import { TokenModule } from "./token/token.module.js";
 import { WargaModule } from "./warga/warga.module.js";
 import { IbuHamilModule } from "./ibu_hamil/ibu_hamil.module.js";
 import { ReportModule } from "./report/report.module.js";
+import { DashboardModule } from "./dashboard/dashboard.module.js";
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { ReportModule } from "./report/report.module.js";
     LansiaModule,
     IbuHamilModule,
     ReportModule,
+    DashboardModule,
   ],
   controllers: [],
   providers: [],
